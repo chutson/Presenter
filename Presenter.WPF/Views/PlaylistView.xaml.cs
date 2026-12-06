@@ -1,9 +1,11 @@
 ﻿using Presenter.WPF.ViewModels;
 using Presenter.Models;
+using System.Collections.Specialized;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace Presenter.WPF.Views
 {
@@ -18,11 +20,13 @@ namespace Presenter.WPF.Views
         {
             DataContext = _viewModel = new PlaylistViewModel(null);
             InitializeComponent();
+            _viewModel.Playlist.CollectionChanged += Playlist_CollectionChanged;
         }
         public PlaylistView(PlaylistViewModel viewModel)
         {
             DataContext = _viewModel = viewModel;
             InitializeComponent();
+            _viewModel.Playlist.CollectionChanged += Playlist_CollectionChanged;
         }
 
         private void trvPlaylist_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -114,12 +118,35 @@ namespace Presenter.WPF.Views
 
         private void btnCollapse_Click(object sender, RoutedEventArgs e)
         {
-            ToggleTreeViewExpansion(trvPlaylist, false);
+            SetExpansionMode(false);
         }
 
         private void btnExpand_Click(object sender, RoutedEventArgs e)
         {
-            ToggleTreeViewExpansion(trvPlaylist, true);
+            SetExpansionMode(true);
+        }
+
+        private void SetExpansionMode(bool expand)
+        {
+            btnExpand.IsChecked = expand;
+            btnCollapse.IsChecked = !expand;
+            ToggleTreeViewExpansion(trvPlaylist, expand);
+        }
+
+        private void Playlist_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (btnExpand.IsChecked != true && btnCollapse.IsChecked != true)
+                return;
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(ApplyActiveExpansionMode));
+        }
+
+        private void ApplyActiveExpansionMode()
+        {
+            if (btnExpand.IsChecked == true)
+                ToggleTreeViewExpansion(trvPlaylist, true);
+            else if (btnCollapse.IsChecked == true)
+                ToggleTreeViewExpansion(trvPlaylist, false);
         }
 
         private void ToggleTreeViewExpansion(TreeView tv, bool doExpand)

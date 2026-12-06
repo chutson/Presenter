@@ -82,9 +82,9 @@ namespace Presenter.WPF.ViewModels
                 return false;
 
             if (int.TryParse(SearchText, out _))
-                return song.Number != null && song.Number.StartsWith(SearchText) || (song.Title != null && song.Title.StartsWith(SearchText, StringComparison.OrdinalIgnoreCase));
+                return song.Number != null && song.Number.StartsWith(SearchText) || (song.Title != null && song.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
 
-            return song.Title != null && song.Title.StartsWith(SearchText, StringComparison.OrdinalIgnoreCase);
+            return song.Title != null && song.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
         }
     }
 }
